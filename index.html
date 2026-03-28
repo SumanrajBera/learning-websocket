@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Raw WebSocket Test</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            max-width: 500px;
+            margin: 40px auto;
+        }
+
+        #log {
+            border: 1px solid #ccc;
+            padding: 12px;
+            height: 200px;
+            overflow-y: auto;
+            font-size: 14px;
+        }
+
+        input {
+            width: 70%;
+            padding: 8px;
+        }
+
+        button {
+            padding: 8px 16px;
+        }
+    </style>
+</head>
+
+<body>
+    <h2>Raw WebSocket</h2>
+    <div id="log"></div>
+    <br />
+    <input type="text" id="msg" placeholder="Type a message..." />
+    <button onclick="sendMessage()">Send</button>
+
+    <script>
+        const log = document.getElementById('log');
+        const input = document.getElementById('msg');
+
+        function addLog(text, color = '#000') {
+            const p = document.createElement('p');
+            p.style.margin = '4px 0';
+            p.style.color = color;
+            p.textContent = text;
+            log.appendChild(p);
+            log.scrollTop = log.scrollHeight;
+        }
+
+        // Open the WebSocket connection
+        const ws = new WebSocket('ws://localhost:8080');
+
+        ws.onopen = () => {
+            addLog('✓ Connected to server', 'green');
+        };
+
+        ws.onmessage = (event) => {
+            addLog('← ' + event.data, '#185FA5');
+        };
+
+        ws.onclose = () => {
+            addLog('✗ Disconnected from server', 'red');
+        };
+
+        ws.onerror = (err) => {
+            addLog('Error: ' + err, 'red');
+        };
+
+        function sendMessage() {
+            const text = input.value.trim();
+            if (!text) return;
+            ws.send(text);
+            addLog('→ ' + text, '#0F6E56');
+            input.value = '';
+        }
+
+        // Allow Enter key to send
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+    </script>
+</body>
+
+</html>
